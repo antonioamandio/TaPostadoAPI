@@ -9,12 +9,12 @@ const rootRouter = Router()
 rootRouter.get('/health', (req, res) => {
     try {
         res.status(200).json({
-            status: 'success',
+            success: true,
             message: 'Server is running',
         })
     } catch (error) {
         res.status(500).json({
-            status: 'error',
+            success: false,
             message: 'Internal server error',
         })
     }
