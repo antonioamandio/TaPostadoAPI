@@ -6,6 +6,21 @@ export class UserService {
     }
 
     async create(data) {
+        if (
+            typeof data?.name !== 'string' ||
+            data.name.trim() === '' ||
+            typeof data?.email !== 'string' ||
+            data.email.trim() === '' ||
+            typeof data?.password !== 'string' ||
+            data.password.trim() === ''
+        ) {
+            const error = new Error('Name, email and password are required.')
+
+            error.status = 400
+
+            throw error
+        }
+
         return this.#userRepository.create(data)
     }
 
