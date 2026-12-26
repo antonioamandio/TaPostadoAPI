@@ -1,3 +1,5 @@
+import { successResponse } from '../utils/ApiResponse.js'
+
 export class UserController {
     #userService
 
@@ -8,7 +10,17 @@ export class UserController {
     async create(req, res) {
         const user = await this.#userService.create(req.body)
 
-        return res.status(201).json(user)
+        const publicUser = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+        }
+
+        return res
+            .status(201)
+            .json(successResponse('User created successfully', publicUser))
     }
 
     async findAll(req, res) {
