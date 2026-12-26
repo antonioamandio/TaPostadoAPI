@@ -1,3 +1,10 @@
+import argon2 from 'argon2'
+
+import { createUserSchema } from '../schemas/UserSchema.js'
+
+import { ValidationError } from '../errors/ValidationError.js'
+import { ConflictError } from '../errors/ConflictError.js'
+
 export class UserService {
     #userRepository
 
@@ -6,22 +13,43 @@ export class UserService {
     }
 
     async create(data) {
-        if (
-            typeof data?.name !== 'string' ||
-            data.name.trim() === '' ||
-            typeof data?.email !== 'string' ||
-            data.email.trim() === '' ||
-            typeof data?.password !== 'string' ||
-            data.password.trim() === ''
-        ) {
-            const error = new Error('Name, email and password are required.')
+        const result = createUserSchema.safeParse(data)
 
-            error.status = 400
+        if (!result.success) {
+            const details = result.error.issues.map(issue => ({
+                field: issue.path[0] ?? 'body',
+                message: issue.message,
+            }))
 
-            throw error
+            throw new ValidationError('Request validation failed', details)
         }
 
-        return this.#userRepository.create(data)
+        const existingUser = await this.#userRepository.findByEmail(
+            result.data.email,
+        )
+
+        if (existingUser) {
+            const details = [
+                {
+                    field: 'email',
+                    message: 'Email is already in use',
+                },
+            ]
+
+            throw new ConflictError(
+                'A user is already using this email',
+                details,
+            )
+        }
+
+        const passwordHash = await argon2.hash(result.data.password, {
+            type: argon2.argon2id,
+        })
+
+        return this.#userRepository.create({
+            ...result.data,
+            password: passwordHash,
+        })
     }
 
     async findAll() {
