@@ -28,7 +28,7 @@ The project aims to explore and consolidate knowledge in:
 ### Security
 
 - JWT (JSON Web Token)
-- Bcrypt
+- Argon2
 
 ## 🗄️ Database Modeling
 
@@ -130,8 +130,8 @@ npm run start
 
 - Permission control
 - Authentication system
+- Argon2
 - JWT
-- Bcrypt
 
 ### Phase 4
 
