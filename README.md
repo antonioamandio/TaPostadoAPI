@@ -13,6 +13,7 @@ The project aims to explore and consolidate knowledge in:
 - Web application security
 - Relational modeling with PostgreSQL
 - ORM with Prisma
+- Request validation with Zod
 - Professional development best practices
 
 ## 🛠️ Tech Stack
@@ -24,6 +25,7 @@ The project aims to explore and consolidate knowledge in:
 - JavaScript (ES Modules)
 - PostgreSQL
 - Prisma ORM
+- Zod
 
 ### Security
 
