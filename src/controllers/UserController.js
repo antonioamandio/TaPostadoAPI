@@ -1,5 +1,15 @@
 import { successResponse } from '../utils/ApiResponse.js'
 
+function toPublicUser(user) {
+    return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+    }
+}
+
 export class UserController {
     #userService
 
@@ -9,14 +19,7 @@ export class UserController {
 
     async create(req, res) {
         const user = await this.#userService.create(req.body)
-
-        const publicUser = {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            createdAt: user.createdAt,
-            updatedAt: user.updatedAt,
-        }
+        const publicUser = toPublicUser(user)
 
         return res
             .status(201)
@@ -25,8 +28,11 @@ export class UserController {
 
     async findAll(req, res) {
         const users = await this.#userService.findAll()
+        const publicUsers = users.map(user => toPublicUser(user))
 
-        return res.status(200).json(users)
+        return res
+            .status(200)
+            .json(successResponse('Users retrieved successfully', publicUsers))
     }
 
     async findByEmail(req, res) {
