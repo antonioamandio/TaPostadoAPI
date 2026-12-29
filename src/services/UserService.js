@@ -65,7 +65,7 @@ export class UserService {
         const user = await this.#userRepository.findById(id)
 
         if (!user) {
-            throw new NotFoundError('User not Found', [
+            throw new NotFoundError('User not found', [
                 {
                     field: 'id',
                     message: 'User not found',
