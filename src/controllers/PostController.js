@@ -12,11 +12,15 @@ export class PostController {
     }
 
     async findAll(req, res) {
-        const { authorId } = req.query
+        const posts = await this.#postService.findAll()
 
-        const posts = authorId
-            ? await this.#postService.findByAuthor(authorId)
-            : await this.#postService.findAll()
+        return res.status(200).json(posts)
+    }
+
+    async findByAuthor(req, res) {
+        const { authorId } = req.params
+
+        const posts = await this.#postService.findByAuthor(authorId)
 
         return res.status(200).json(posts)
     }
