@@ -84,9 +84,9 @@ git --version
 ### Clone the repository
 
 ```shell
-git clone https://github.com/antonioamandio/TaPostado.git TaPostadoAPI
+git clone https://github.com/antonioamandio/api-ta-postado.git api-ta-postado
 
-cd TaPostadoAPI
+cd api-ta-postado
 ```
 
 ### Install dependencies
