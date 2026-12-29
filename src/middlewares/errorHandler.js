@@ -2,6 +2,7 @@ import { errorResponse } from '../utils/ApiResponse.js'
 
 import { ValidationError } from '../errors/ValidationError.js'
 import { ConflictError } from '../errors/ConflictError.js'
+import { NotFoundError } from '../errors/NotFoundError.js'
 
 export function errorHandler(error, req, res, next) {
     if (res.headersSent) {
@@ -22,7 +23,13 @@ export function errorHandler(error, req, res, next) {
             .json(errorResponse(error.message, 'CONFLICT_ERROR', error.details))
     }
 
-    console.error(error)
+    if (error instanceof NotFoundError) {
+        return res
+            .status(404)
+            .json(
+                errorResponse(error.message, 'NOT_FOUND_ERROR', error.details),
+            )
+    }
 
     return res
         .status(500)
