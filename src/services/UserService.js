@@ -58,7 +58,20 @@ export class UserService {
     }
 
     async findByEmail(email) {
-        return this.#userRepository.findByEmail(email)
+        const user = await this.#userRepository.findByEmail(
+            email.trim().toLowerCase(),
+        )
+
+        if (!user) {
+            throw new NotFoundError('User not found', [
+                {
+                    field: 'email',
+                    message: 'There is no user with the provided email address',
+                },
+            ])
+        }
+
+        return user
     }
 
     async findById(id) {
@@ -68,7 +81,7 @@ export class UserService {
             throw new NotFoundError('User not found', [
                 {
                     field: 'id',
-                    message: 'User not found',
+                    message: 'There is no user with the provided id',
                 },
             ])
         }
