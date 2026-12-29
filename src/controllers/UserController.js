@@ -51,7 +51,13 @@ export class UserController {
 
         const user = await this.#userService.findById(id)
 
-        return res.status(200).json(user)
+        return res
+            .status(200)
+            .json(
+                successResponse('User retrieved successfully', [
+                    toPublicUser(user),
+                ]),
+            )
     }
 
     async update(req, res) {
