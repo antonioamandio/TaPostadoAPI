@@ -3,7 +3,7 @@ export function successResponse(message, data) {
         success: true,
         message,
         data,
-        error: null,
+        error: {},
     }
 }
 
