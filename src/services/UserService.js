@@ -4,6 +4,7 @@ import { createUserSchema } from '../schemas/UserSchema.js'
 
 import { ValidationError } from '../errors/ValidationError.js'
 import { ConflictError } from '../errors/ConflictError.js'
+import { NotFoundError } from '../errors/NotFoundError.js'
 
 export class UserService {
     #userRepository
@@ -61,7 +62,18 @@ export class UserService {
     }
 
     async findById(id) {
-        return this.#userRepository.findById(id)
+        const user = await this.#userRepository.findById(id)
+
+        if (!user) {
+            throw new NotFoundError('User not Found', [
+                {
+                    field: 'id',
+                    message: 'User not found',
+                },
+            ])
+        }
+
+        return user
     }
 
     async update(id, data) {
