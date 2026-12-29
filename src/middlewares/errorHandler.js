@@ -31,6 +31,12 @@ export function errorHandler(error, req, res, next) {
             )
     }
 
+    if (error.type === 'entity.parse.failed') {
+        return res
+            .status(400)
+            .json(errorResponse('Invalid JSON body', 'INVALID_JSON'))
+    }
+
     return res
         .status(500)
         .json(errorResponse('Internal server error', 'INTERNAL_ERROR'))
