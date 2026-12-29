@@ -19,11 +19,14 @@ export class UserController {
 
     async create(req, res) {
         const user = await this.#userService.create(req.body)
-        const publicUser = toPublicUser(user)
 
         return res
             .status(201)
-            .json(successResponse('User created successfully', publicUser))
+            .json(
+                successResponse('User created successfully', [
+                    toPublicUser(user),
+                ]),
+            )
     }
 
     async findAll(req, res) {
