@@ -12,9 +12,7 @@ export class CommentController {
     }
 
     async findAll(req, res) {
-        const { postId } = req.query
-
-        const comments = await this.#commentService.findAll(postId)
+        const comments = await this.#commentService.findAll()
 
         return res.status(200).json(comments)
     }
@@ -28,7 +26,7 @@ export class CommentController {
     }
 
     async findByPost(req, res) {
-        const { postId } = req.query
+        const { postId } = req.params
 
         const comments = await this.#commentService.findByPost(postId)
 

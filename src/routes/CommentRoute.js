@@ -5,6 +5,10 @@ const commentRouter = Router()
 
 commentRouter.get('/', async (req, res) => commentController.findAll(req, res))
 
+commentRouter.get('/post/:postId', async (req, res) =>
+    commentController.findByPost(req, res),
+)
+
 commentRouter.get('/:id', async (req, res) =>
     commentController.findById(req, res),
 )
