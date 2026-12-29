@@ -12,7 +12,7 @@ export const createUserSchema = z.object({
         ),
 
     email: z
-        .string({ error: 'Email must be a valid email address' })
+        .string({ error: 'Email Address is required' })
         .trim()
         .toLowerCase()
         .pipe(z.email({ error: 'Email must be a valid email address' })),
