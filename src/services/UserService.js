@@ -1,16 +1,45 @@
 import argon2 from 'argon2'
 
-import { createUserSchema, updateUserSchema } from '../schemas/UserSchema.js'
+import {
+    createUserSchema,
+    updateUserSchema,
+    loginUserSchema,
+} from '../schemas/UserSchema.js'
 
 import { ValidationError } from '../errors/ValidationError.js'
 import { ConflictError } from '../errors/ConflictError.js'
 import { NotFoundError } from '../errors/NotFoundError.js'
+import { UnauthorizedError } from '../errors/UnauthorizedError.js'
 
 export class UserService {
     #userRepository
 
     constructor(userRepository) {
         this.#userRepository = userRepository
+    }
+
+    async login(data) {
+        const result = loginUserSchema.safeParse(data)
+
+        if (!result.success) {
+            const details = result.error.issues.map(issue => ({
+                field: issue.path[0] ?? 'body',
+                message: issue.message,
+            }))
+
+            throw new ValidationError('Request validation failed', details)
+        }
+
+        const user = await this.#userRepository.findByEmail(result.data.email)
+
+        if (
+            !user ||
+            !(await argon2.verify(user.password, result.data.password))
+        ) {
+            throw new UnauthorizedError('Invalid email or password')
+        }
+
+        return user
     }
 
     async create(data) {
