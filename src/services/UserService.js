@@ -130,6 +130,8 @@ export class UserService {
     }
 
     async delete(id) {
+        await this.findById(id)
+
         return this.#userRepository.delete(id)
     }
 }
