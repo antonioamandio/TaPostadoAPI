@@ -1,5 +1,26 @@
 import { z } from 'zod'
 
+export const loginUserSchema = z
+    .object({
+        email: z
+            .string({ error: 'Email is required' })
+            .trim()
+            .min(1, { error: 'Email is required' })
+            .toLowerCase()
+            .pipe(
+                z.email({
+                    error: 'Email must be a valid email address',
+                }),
+            ),
+
+        password: z
+            .string({ error: 'Password is required' })
+            .refine(value => value.trim().length > 0, {
+                error: 'Password is required',
+            }),
+    })
+    .strict()
+
 export const createUserSchema = z.object({
     name: z
         .string({ error: 'Name is required' })
