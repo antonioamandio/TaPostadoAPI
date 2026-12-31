@@ -84,6 +84,8 @@ export class UserController {
 
         await this.#userService.delete(id)
 
-        return res.sendStatus(204)
+        return res
+            .status(200)
+            .json(successResponse('User deleted successfully', []))
     }
 }
