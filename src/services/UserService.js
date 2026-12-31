@@ -1,6 +1,6 @@
 import argon2 from 'argon2'
 
-import { createUserSchema } from '../schemas/UserSchema.js'
+import { createUserSchema, updateUserSchema } from '../schemas/UserSchema.js'
 
 import { ValidationError } from '../errors/ValidationError.js'
 import { ConflictError } from '../errors/ConflictError.js'
@@ -90,7 +90,43 @@ export class UserService {
     }
 
     async update(id, data) {
-        return this.#userRepository.update(id, data)
+        await this.findById(id)
+
+        const result = updateUserSchema.safeParse(data)
+
+        if (!result.success) {
+            const details = result.error.issues.map(issue => ({
+                field: issue.path[0] ?? 'body',
+                message: issue.message,
+            }))
+
+            throw new ValidationError('Request validation failed', details)
+        }
+
+        if (result.data.email) {
+            const existingUser = await this.#userRepository.findByEmail(
+                result.data.email,
+            )
+
+            if (existingUser && existingUser.id !== id) {
+                throw new ConflictError('A user is already using this email', [
+                    {
+                        field: 'email',
+                        message: 'Email is already in use',
+                    },
+                ])
+            }
+        }
+
+        const updateData = { ...result.data }
+
+        if (updateData.password !== undefined) {
+            updateData.password = await argon2.hash(updateData.password, {
+                type: argon2.argon2id,
+            })
+        }
+
+        return this.#userRepository.update(id, updateData)
     }
 
     async delete(id) {
